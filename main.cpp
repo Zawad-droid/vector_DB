@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <random>
+#include <chrono>
 using namespace std;
 
 float dotProduct(const vector<float> &a, const vector<float> &b){
@@ -22,6 +23,11 @@ int main(){
     for(int i = 0; i < 1000000; i++){
         b[i] = dis(gen);
     }
-    cout << dotProduct(a, b) << endl;
+    auto start = chrono::high_resolution_clock::now();
+    float res = dotProduct(a, b);
+    auto end = chrono::high_resolution_clock::now();
+    auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
+    cout << "Dot Product: " << res << endl;
+    cout << "Duration: " << duration.count() << " microseconds" << endl;
     return 0;
 }
