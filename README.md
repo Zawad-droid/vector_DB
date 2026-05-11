@@ -1,2 +1,2 @@
 # vector_DB
-This is a vector database for storing unstructured data
+I am making my own vector databse from scratch for storing unstructured data 
