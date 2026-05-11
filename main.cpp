@@ -2,9 +2,9 @@
 #include <vector>
 using namespace std;
 
-float dotProduct(vector<float> a, vector<float> b){
-    int res = 0;
-    for(int i = 0; i < a.size(); i++){
+float dotProduct(const vector<float> &a, vector<float> &b){
+    float res = 0.0f;
+    for(size_t i = 0; i < a.size(); i++){
         res += a[i] * b[i];
     }
     return res;
