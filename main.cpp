@@ -2,6 +2,7 @@
 #include <vector>
 #include <random>
 #include <chrono>
+#include <unordered_map>
 using namespace std;
 
 float dotProduct(const vector<float> &a, const vector<float> &b){
@@ -31,3 +32,13 @@ int main(){
     cout << "Duration: " << duration.count() << " microseconds" << endl;
     return 0;
 }
+
+class dbInstance{
+    vector<int> id;
+    vector<vector<float>> realData;
+    public:
+     void add(int num, const vector<float>& data){
+        id.push_back(num);
+        realData.push_back(data);
+     }
+};
