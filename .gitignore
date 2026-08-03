@@ -1,4 +1,10 @@
-# ignore compiled executables
+# Compiled executables
 *.exe
 vector_test
 vectordb
+
+# Object files
+*.o
+
+# CMake build directory
+build/

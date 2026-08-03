@@ -1,87 +1,79 @@
-#include <iostream>
-#include <vector>
-#include <random>
 #include <chrono>
-#include <unordered_map>
-using namespace std;
+#include <iostream>
+#include <random>
+#include <vector>
 
-float dotProduct(const vector<float> &a, const vector<float> &b){
-    float res = 0.0f;
-    for(size_t i = 0; i < a.size(); i++){
-        res += a[i] * b[i];
-    }
-    return res;
-}
+#include "vectorIndex.h"
 
-struct searchResult{
-    int id;
-    float score;
-};
+int main() {
+    // 1. Initialize the vector index and experiment variables
+    VectorIndex vector_index;
 
-class dbInstance{
-    vector<int> id;
-    vector<vector<float>> realData;
-    public:
-     void add(int num, const vector<float>& data){
-        id.push_back(num);
-        realData.push_back(data);
-     }
-     vector<searchResult> search(int k, const vector<float>& qData){
-        vector<searchResult> res;
-        for(int i = 0; i < realData.size(); i++){
-            float score = dotProduct(qData, realData[i]);
-            res.push_back({id[i], score});
+    const int dimensions = 1536;
+    const int number_of_records = 1000;
+
+    std::random_device random_device;
+    std::mt19937 generator(random_device());
+    std::uniform_real_distribution<float> distribution(0.0f, 1.0f);
+
+    std::cout << "Generating and inserting "
+              << number_of_records
+              << " vectors...\n";
+
+    // 2. Generate and insert random vectors
+    for (int vector_id = 0; vector_id < number_of_records; vector_id++) {
+        std::vector<float> embedding(dimensions);
+
+        for (int dimension = 0; dimension < dimensions; dimension++) {
+            embedding[dimension] = distribution(generator);
         }
-        return res;
-     }
-};
 
-int main(){
-    // 1. Initialize the database and variables
-    dbInstance db;
-    int dimensions = 1536; 
-    int num_records = 1000;
-
-    random_device rd;
-    mt19937 gen(rd());
-    uniform_real_distribution<float> dis(0.0, 1.0);
-
-    cout << "Generating and inserting " << num_records << " vectors..." << endl;
-    
-    // 2. Load the database
-    for(int i = 0; i < num_records; i++){
-        vector<float> vec(dimensions);
-        for(int j = 0; j < dimensions; j++){
-            vec[j] = dis(gen);
-        }
-        db.add(i, vec);
+        vector_index.addVector(vector_id, embedding);
     }
 
-    // 3. Create a single query vector
-    cout << "Generating query vector..." << endl;
-    vector<float> query(dimensions);
-    for(int j = 0; j < dimensions; j++){
-        query[j] = dis(gen);
+    // 3. Generate a random query vector
+    std::cout << "Generating query vector...\n";
+
+    std::vector<float> query_vector(dimensions);
+
+    for (int dimension = 0; dimension < dimensions; dimension++) {
+        query_vector[dimension] = distribution(generator);
     }
 
-    // 4. Run the search and time it
-    cout << "Running brute-force search..." << endl;
-    auto start = chrono::high_resolution_clock::now();
-    
-    // We pass 5 for 'k', though your current search function ignores it for now
-    vector<searchResult> results = db.search(5, query); 
-    
-    auto end = chrono::high_resolution_clock::now();
-    auto duration = chrono::duration_cast<chrono::microseconds>(end - start);
+    // 4. Run and time the search
+    std::cout << "Running brute-force search...\n";
+
+    const auto start = std::chrono::high_resolution_clock::now();
+
+    // top_k is currently ignored during Milestone 0.
+    std::vector<SearchResult> results =
+        vector_index.searchTopK(5, query_vector);
+
+    const auto end = std::chrono::high_resolution_clock::now();
+
+    const auto duration =
+        std::chrono::duration_cast<std::chrono::microseconds>(
+            end - start
+        );
 
     // 5. Print the results
-    cout << "Search took " << duration.count() << " microseconds." << endl;
-    cout << "Total results returned: " << results.size() << endl;
-    
-    cout << "---" << endl;
-    cout << "First 5 raw results (Unsorted):" << endl;
-    for(int i = 0; i < 5 && i < results.size(); i++){
-        cout << "ID: " << results[i].id << " | Score: " << results[i].score << endl;
+    std::cout << "Search took "
+              << duration.count()
+              << " microseconds.\n";
+
+    std::cout << "Total results returned: "
+              << results.size()
+              << '\n';
+
+    std::cout << "---\n";
+    std::cout << "First 5 raw results (unsorted):\n";
+
+    for (std::size_t i = 0; i < 5 && i < results.size(); i++) {
+        std::cout << "ID: "
+                  << results[i].vector_id
+                  << " | Score: "
+                  << results[i].similarity_score
+                  << '\n';
     }
 
     return 0;
