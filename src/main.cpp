@@ -7,10 +7,11 @@
 
 int main() {
     // 1. Initialize the vector index and experiment variables
-    VectorIndex vector_index;
-
     const int dimensions = 1536;
     const int number_of_records = 1000;
+
+
+    VectorIndex vector_index(dimensions);
 
     std::random_device random_device;
     std::mt19937 generator(random_device());

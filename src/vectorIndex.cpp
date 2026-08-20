@@ -1,9 +1,21 @@
 #include "vectorIndex.h"
+#include <stdexcept>
+
+VectorIndex::VectorIndex(std::size_t dimension)
+    : dimension_(dimension){
+    if(dimension == 0){
+        throw std::invalid_argument("Vector dimension must be greater than 0");
+    }
+}
 
 void VectorIndex::addVector(int vector_id, const std::vector<float>& embedding){
+    if(embedding.size() != dimension_){
+        throw std::invalid_argument("Embedding dimension does not match index dimension");
+    }
     vector_ids_.push_back(vector_id);
     stored_vectors_.push_back(embedding);
 }
+
 float VectorIndex::dotProduct(const std::vector<float>& first_vector, const std::vector<float>& second_vector){
     float result = 0.0f;
     for(std::size_t i = 0; i < first_vector.size(); i++){
@@ -11,7 +23,11 @@ float VectorIndex::dotProduct(const std::vector<float>& first_vector, const std:
     }
     return result;
 }
+
 std::vector<SearchResult> VectorIndex::searchTopK(int top_k, const std::vector<float>& query_vector){
+    if(query_vector.size() != dimension_){
+        throw std::invalid_argument("Query dimension does not match index dimension");
+    }
     std::vector<SearchResult>results;
     for(std::size_t i = 0; i < stored_vectors_.size(); i++){
         float score = dotProduct(stored_vectors_[i], query_vector);
