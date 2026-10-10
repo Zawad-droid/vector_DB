@@ -1,6 +1,7 @@
 #include "vectorIndex.h"
 #include <stdexcept>
 #include <cmath>
+#include <algorithm>
 
 VectorIndex::VectorIndex(std::size_t dimension)
     : dimension_(dimension){
@@ -47,7 +48,10 @@ float VectorIndex::dotProduct(const std::vector<float>& first_vector, const std:
     return result;
 }
 
-std::vector<SearchResult> VectorIndex::searchTopK(int top_k, const std::vector<float>& query_vector){
+std::vector<SearchResult> VectorIndex::searchTopK(size_t top_k, const std::vector<float>& query_vector){
+    if(top_k <= 0){
+        return {};
+    }
     if(query_vector.size() != dimension_){
         throw std::invalid_argument("Query dimension does not match index dimension");
     }
@@ -60,5 +64,15 @@ std::vector<SearchResult> VectorIndex::searchTopK(int top_k, const std::vector<f
         search_result.vector_id = vector_ids_[i];
         results.push_back(search_result);
     }
-    return results;
+    std::sort(results.begin(), results.end(),[](const SearchResult& a, const SearchResult& b){
+        return a.similarity_score > b.similarity_score;
+    });
+    std::vector<SearchResult>top_results;
+    if(top_k > stored_vectors_.size()){
+        return results;
+    }
+    for(size_t i = 0; i < top_k; i++){
+        top_results.push_back(results[i]);
+    }
+    return top_results;
 }

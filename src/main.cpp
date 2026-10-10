@@ -46,9 +46,9 @@ int main() {
 
     const auto start = std::chrono::high_resolution_clock::now();
 
-    // top_k is currently ignored during Milestone 0.
+    
     std::vector<SearchResult> results =
-        vector_index.searchTopK(5, query_vector);
+        vector_index.searchTopK(2000, query_vector);
 
     const auto end = std::chrono::high_resolution_clock::now();
 
@@ -67,7 +67,7 @@ int main() {
               << '\n';
 
     std::cout << "---\n";
-    std::cout << "First 5 raw results (unsorted):\n";
+    std::cout << "First 5 raw results:\n";
 
     for (std::size_t i = 0; i < 5 && i < results.size(); i++) {
         std::cout << "ID: "

@@ -19,7 +19,7 @@ class VectorIndex{
     public:
         VectorIndex(std::size_t dimension);
         void addVector(int vector_id, const std::vector<float>& embedding);
-        std::vector<SearchResult> searchTopK(int top_k, const std::vector<float>& query_vector);
+        std::vector<SearchResult> searchTopK(size_t top_k, const std::vector<float>& query_vector);
 
 };
 #endif //VECTORINDEX_H
