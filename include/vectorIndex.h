@@ -14,6 +14,7 @@ class VectorIndex{
         std::vector<int> vector_ids_;
         std::vector<std::vector<float>> stored_vectors_;
         float dotProduct(const std::vector<float>& first_vector, const std::vector<float>& second_vector);
+        std::vector<float> normalizeVector(const std::vector<float>& vector);
         std::size_t dimension_;
     public:
         VectorIndex(std::size_t dimension);

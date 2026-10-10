@@ -20,3 +20,13 @@
 
 - If `k` is greater than the number of stored vectors, return all stored vectors.
 - If `k` is 0, return an empty list of search results.
+
+## Similarity Metric
+
+CodeAtlas normalizes vectors when they are inserted and uses dot product during search.
+
+Reason:
+- normalized-vector dot product is equivalent to cosine similarity
+- embeddings are inserted once but searched many times
+- doing normalization at insertion avoids repeating vector magnitude calculations for every stored vector on every query
+- search remains simple and efficient

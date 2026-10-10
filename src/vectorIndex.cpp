@@ -1,5 +1,6 @@
 #include "vectorIndex.h"
 #include <stdexcept>
+#include <cmath>
 
 VectorIndex::VectorIndex(std::size_t dimension)
     : dimension_(dimension){
@@ -8,12 +9,33 @@ VectorIndex::VectorIndex(std::size_t dimension)
     }
 }
 
+std::vector<float> VectorIndex::normalizeVector(const std::vector<float>& vector){
+    std::vector<float> normalizedVector;
+    float sumSquare = 0.0f, magnitude = 0.0f;
+    for(auto num : vector){
+        sumSquare += num * num;
+    }
+
+    magnitude = std::sqrt(sumSquare);
+
+    if(magnitude == 0.0f){
+        throw std::invalid_argument(
+            "cannot normalize zero vector"
+        );
+    }
+
+    for(auto num : vector){
+        normalizedVector.push_back(num / magnitude);
+    }
+    return normalizedVector;
+}
+
 void VectorIndex::addVector(int vector_id, const std::vector<float>& embedding){
     if(embedding.size() != dimension_){
         throw std::invalid_argument("Embedding dimension does not match index dimension");
     }
     vector_ids_.push_back(vector_id);
-    stored_vectors_.push_back(embedding);
+    stored_vectors_.push_back(normalizeVector(embedding));
 }
 
 float VectorIndex::dotProduct(const std::vector<float>& first_vector, const std::vector<float>& second_vector){
@@ -29,8 +51,9 @@ std::vector<SearchResult> VectorIndex::searchTopK(int top_k, const std::vector<f
         throw std::invalid_argument("Query dimension does not match index dimension");
     }
     std::vector<SearchResult>results;
+    std::vector<float> normalized_query = normalizeVector(query_vector);
     for(std::size_t i = 0; i < stored_vectors_.size(); i++){
-        float score = dotProduct(stored_vectors_[i], query_vector);
+        float score = dotProduct(stored_vectors_[i], normalized_query);
         SearchResult search_result;
         search_result.similarity_score = score;
         search_result.vector_id = vector_ids_[i];
