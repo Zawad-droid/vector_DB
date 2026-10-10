@@ -34,8 +34,9 @@ void VectorIndex::addVector(int vector_id, const std::vector<float>& embedding){
     if(embedding.size() != dimension_){
         throw std::invalid_argument("Embedding dimension does not match index dimension");
     }
+    std::vector<float> normalized_embedding = normalizeVector(embedding);
     vector_ids_.push_back(vector_id);
-    stored_vectors_.push_back(normalizeVector(embedding));
+    stored_vectors_.push_back(normalized_embedding);
 }
 
 float VectorIndex::dotProduct(const std::vector<float>& first_vector, const std::vector<float>& second_vector){
