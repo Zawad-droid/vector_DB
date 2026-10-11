@@ -2,6 +2,7 @@
 #include <stdexcept>
 #include <cmath>
 #include <algorithm>
+#include <queue>
 
 VectorIndex::VectorIndex(std::size_t dimension)
     : dimension_(dimension){
@@ -49,7 +50,7 @@ float VectorIndex::dotProduct(const std::vector<float>& first_vector, const std:
 }
 
 std::vector<SearchResult> VectorIndex::searchTopK(size_t top_k, const std::vector<float>& query_vector){
-    if(top_k <= 0){
+    if(top_k == 0){
         return {};
     }
     if(query_vector.size() != dimension_){
@@ -57,22 +58,27 @@ std::vector<SearchResult> VectorIndex::searchTopK(size_t top_k, const std::vecto
     }
     std::vector<SearchResult>results;
     std::vector<float> normalized_query = normalizeVector(query_vector);
+    auto compare = [](const SearchResult& a, const SearchResult& b){
+        return a.similarity_score > b.similarity_score;
+    };
+    std::priority_queue<SearchResult, std::vector<SearchResult>, decltype(compare)> min_pq(compare);
     for(std::size_t i = 0; i < stored_vectors_.size(); i++){
         float score = dotProduct(stored_vectors_[i], normalized_query);
         SearchResult search_result;
         search_result.similarity_score = score;
         search_result.vector_id = vector_ids_[i];
-        results.push_back(search_result);
+        if(min_pq.size() < top_k){
+            min_pq.push(search_result);
+        }
+        else if(search_result.similarity_score > min_pq.top().similarity_score){
+            min_pq.pop();
+            min_pq.push(search_result);
+        }
     }
-    std::sort(results.begin(), results.end(),[](const SearchResult& a, const SearchResult& b){
-        return a.similarity_score > b.similarity_score;
-    });
-    std::vector<SearchResult>top_results;
-    if(top_k > stored_vectors_.size()){
-        return results;
+    while(!min_pq.empty()){
+        results.push_back(min_pq.top());
+        min_pq.pop();
     }
-    for(size_t i = 0; i < top_k; i++){
-        top_results.push_back(results[i]);
-    }
-    return top_results;
+    std::reverse(results.begin(), results.end());
+    return results;
 }
